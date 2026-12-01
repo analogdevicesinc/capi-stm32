@@ -53,17 +53,19 @@ file(READ "${STM32_PROJECT_BUILD}/Core/Src/main.c" MAIN_FILE_CONTENTS)
 string(REPLACE "main(" "stm32_init("
      MAIN_PATCHED_CONTENTS "${MAIN_FILE_CONTENTS}")
 
-# Replace the infinite loop with a return, so that stm32_init() returns
-string(REPLACE "  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
-  {
-    /* USER CODE END WHILE */
-
-    /* USER CODE BEGIN 3 */
-  }
-  /* USER CODE END 3 */" "  /* Initialization complete, return to caller */
-  return 0;" MAIN_PATCHED_CONTENTS "${MAIN_PATCHED_CONTENTS}")
+# Replace the infinite loop with a return, so that stm32_init() returns.
+# Match any whitespace between the lines, because the generated layout of
+# the loop can differ.
+set(_ws "[ \t\r\n]*")
+string(REGEX REPLACE
+     "/\\* Infinite loop \\*/${_ws}/\\* USER CODE BEGIN WHILE \\*/${_ws}while \\(1\\)${_ws}{${_ws}/\\* USER CODE END WHILE \\*/${_ws}/\\* USER CODE BEGIN 3 \\*/${_ws}}${_ws}/\\* USER CODE END 3 \\*/"
+     "/* Initialization complete, return to caller */\n  return 0;"
+     MAIN_PATCHED_CONTENTS "${MAIN_PATCHED_CONTENTS}")
+if(NOT MAIN_PATCHED_CONTENTS MATCHES "return 0;")
+    message(FATAL_ERROR
+        "Cannot find the infinite loop of main() in ${STM32_PROJECT_BUILD}/Core/Src/main.c. "
+        "stm32_init() would not return.")
+endif()
 
 file(WRITE "${STM32_PROJECT_BUILD}/Core/Src/main.c" "${MAIN_PATCHED_CONTENTS}")
 
