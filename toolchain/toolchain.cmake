@@ -108,8 +108,12 @@ set(CMAKE_EXECUTABLE_SUFFIX_C ".elf")
 set(CMAKE_EXECUTABLE_SUFFIX_CXX ".elf")
 
 # Set the MCU flags from TARGET
-if("${TARGET}" MATCHES "^stm32f7")
+# F76x and F77x have a double-precision FPU, the other F7 a single-precision one
+if("${TARGET}" MATCHES "^stm32f7[67]")
     set(STM32_MCU_FLAGS "-mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-d16")
+    message(STATUS "Detected Cortex-M7 MCU: ${TARGET}")
+elseif("${TARGET}" MATCHES "^stm32f7")
+    set(STM32_MCU_FLAGS "-mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-sp-d16")
     message(STATUS "Detected Cortex-M7 MCU: ${TARGET}")
 elseif("${TARGET}" MATCHES "^stm32h7")
     set(STM32_MCU_FLAGS "-mthumb -mcpu=cortex-m7 -mfloat-abi=hard -mfpu=fpv5-d16")
