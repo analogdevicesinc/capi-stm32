@@ -71,29 +71,40 @@ void capi_wait_ms_impl(uint32_t ms)
 /**
  * @brief Get the time since boot in microseconds.
  *
- * The milliseconds come from HAL_GetTick (SysTick).
- * Cores with a DWT cycle counter get the sub-millisecond part from CYCCNT.
- * On other cores, this part is zero.
+ * The milliseconds come from HAL_GetTick, the sub-millisecond part from the
+ * SysTick counter that drives it, so the result never goes back. When
+ * SysTick does not run (another HAL time base), this part is zero.
  *
  * @param us - Pointer to the uptime in microseconds.
  * @return 0 in case of success.
  */
 int capi_uptime_impl(uint64_t *us)
 {
-	uint32_t ms = HAL_GetTick();
-	uint64_t result = (uint64_t)ms * 1000U;
+	uint32_t load = SysTick->LOAD;
+	uint32_t ms, val, frac_us = 0;
 
-#if defined(DWT)
-	{
-		uint32_t cycles_per_ms = SystemCoreClock / 1000U;
-		uint32_t cyccnt = DWT->CYCCNT;
-		uint32_t frac_us = (cyccnt % cycles_per_ms) / (SystemCoreClock / 1000000U);
-
-		result += frac_us;
+	if (!(SysTick->CTRL & SysTick_CTRL_ENABLE_Msk) || !load) {
+		*us = (uint64_t)HAL_GetTick() * 1000U;
+		return 0;
 	}
-#endif
 
-	*us = result;
+	/* A tick between the two reads: read again. */
+	do {
+		ms = HAL_GetTick();
+		val = SysTick->VAL;
+	} while (ms != HAL_GetTick());
+
+	/*
+	 * The counter wrapped, but the tick is not counted yet (interrupts
+	 * masked, or a higher priority): the counter is back near LOAD.
+	 */
+	if ((SCB->ICSR & SCB_ICSR_PENDSTSET_Msk) && val > load / 2)
+		ms++;
+
+	/* SysTick counts down, from LOAD to 0, once a millisecond. */
+	frac_us = (uint32_t)(((uint64_t)(load - val) * 1000U) / (load + 1U));
+
+	*us = (uint64_t)ms * 1000U + frac_us;
 
 	return 0;
 }
