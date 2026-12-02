@@ -43,6 +43,7 @@ cmake --build build-stm32/<board> --target flash
 |---|---|---|
 | `nucleo-h753zi` | STM32H753ZI | STM32CubeMX |
 | `nucleo-h563zi` | STM32H563ZI | STM32CubeMX |
+| `nucleo-f756zg` | STM32F756ZG | STM32CubeMX |
 | `nucleo-c5a3zg` | STM32C5A3ZG | STM32CubeMX2 |
 | `eval-adin1110ebz` | STM32L4S5QII | STM32CubeMX |
 
