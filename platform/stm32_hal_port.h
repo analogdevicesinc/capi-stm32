@@ -339,6 +339,31 @@ int stm32_hal_uart_read_async(stm32_hal_uart_t *huart, uint8_t *buf,
 			      uint32_t len);
 
 /**
+ * @brief Tell whether a received byte waits in the receive data register
+ *        (or the receive FIFO).
+ * @param huart - The UART handle.
+ * @param ready - Set to true if a byte waits.
+ * @return 0 in case of success, -ENOTSUP or -EINVAL.
+ */
+int stm32_hal_uart_rx_ready(stm32_hal_uart_t *huart, bool *ready);
+
+/**
+ * @brief Take a received byte from the receive data register, without
+ *        waiting. Call it after stm32_hal_uart_rx_ready() reports one.
+ * @param huart - The UART handle.
+ * @param byte - The byte.
+ * @return 0 in case of success, -ENOTSUP or -EINVAL.
+ */
+int stm32_hal_uart_rx_take(stm32_hal_uart_t *huart, uint8_t *byte);
+
+/**
+ * @brief Drop the received bytes that wait in the peripheral.
+ * @param huart - The UART handle.
+ * @return 0 in case of success, -ENOTSUP or -EINVAL.
+ */
+int stm32_hal_uart_rx_flush(stm32_hal_uart_t *huart);
+
+/**
  * @brief Handle a UART interrupt. It calls the event callbacks.
  * @param huart - The UART handle of the interrupt.
  */

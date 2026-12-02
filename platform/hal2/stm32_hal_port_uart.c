@@ -385,6 +385,33 @@ int stm32_hal_uart_read_async(stm32_hal_uart_t *huart, uint8_t *buf,
 	return uart_status_to_errno(HAL_UART_Receive_IT(huart, buf, len));
 }
 
+/*
+ * Not implemented for this HAL yet. The UART backend reports -ENOTSUP for
+ * the operations that need them.
+ */
+int stm32_hal_uart_rx_ready(stm32_hal_uart_t *huart, bool *ready)
+{
+	(void)huart;
+	(void)ready;
+
+	return -ENOTSUP;
+}
+
+int stm32_hal_uart_rx_take(stm32_hal_uart_t *huart, uint8_t *byte)
+{
+	(void)huart;
+	(void)byte;
+
+	return -ENOTSUP;
+}
+
+int stm32_hal_uart_rx_flush(stm32_hal_uart_t *huart)
+{
+	(void)huart;
+
+	return -ENOTSUP;
+}
+
 void stm32_hal_uart_irq_handler(stm32_hal_uart_t *huart)
 {
 	if (!huart)

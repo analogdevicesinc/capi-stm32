@@ -273,6 +273,37 @@ int stm32_hal_uart_read_async(stm32_hal_uart_t *huart, uint8_t *buf,
 				    (uint16_t)len));
 }
 
+int stm32_hal_uart_rx_ready(stm32_hal_uart_t *huart, bool *ready)
+{
+	if (!huart || !ready)
+		return -EINVAL;
+
+	/* RXNE, or RXFNE with the FIFO enabled: the same flag */
+	*ready = __HAL_UART_GET_FLAG(huart, UART_FLAG_RXNE) != 0;
+
+	return 0;
+}
+
+int stm32_hal_uart_rx_take(stm32_hal_uart_t *huart, uint8_t *byte)
+{
+	if (!huart || !byte)
+		return -EINVAL;
+
+	*byte = (uint8_t)(huart->Instance->RDR & 0xFFU);
+
+	return 0;
+}
+
+int stm32_hal_uart_rx_flush(stm32_hal_uart_t *huart)
+{
+	if (!huart)
+		return -EINVAL;
+
+	__HAL_UART_SEND_REQ(huart, UART_RXDATA_FLUSH_REQUEST);
+
+	return 0;
+}
+
 void stm32_hal_uart_irq_handler(stm32_hal_uart_t *huart)
 {
 	if (!huart)

@@ -414,6 +414,92 @@ static void stm32_capi_uart_isr(void *handle)
 	stm32_hal_uart_irq_handler(priv->huart);
 }
 
+/**
+ * @brief Enable or disable the receive interrupt. Not supported: receive()
+ *        and read_byte() poll, get_rx_fifo_count() tells when to.
+ * @param handle - Pointer to the UART handle.
+ * @param enable - true to enable, false to disable.
+ * @return -ENOTSUP.
+ */
+static int stm32_capi_uart_set_irq_rx(struct capi_uart_handle *handle,
+				      bool enable)
+{
+	(void)handle;
+	(void)enable;
+
+	return -ENOTSUP;
+}
+
+/**
+ * @brief Read one received byte, without waiting.
+ * @param handle - Pointer to the UART handle.
+ * @param byte - Pointer to the byte.
+ * @return 1 if a byte was read, 0 if none waits or on error.
+ */
+static uint32_t stm32_capi_uart_read_byte(struct capi_uart_handle *handle,
+		uint8_t *byte)
+{
+	struct stm32_uart_priv_handle *priv;
+	bool ready;
+
+	if (!handle || !handle->priv || !byte)
+		return 0;
+
+	priv = handle->priv;
+
+	if (stm32_hal_uart_rx_ready(priv->huart, &ready) || !ready)
+		return 0;
+
+	return stm32_hal_uart_rx_take(priv->huart, byte) ? 0 : 1;
+}
+
+/**
+ * @brief Get the number of received bytes that wait.
+ *
+ * The FIFO level cannot be read: the count is 1 if a byte waits, 0 if none.
+ *
+ * @param handle - Pointer to the UART handle.
+ * @param count - Pointer to the count.
+ * @return 0 in case of success, negative error code otherwise.
+ */
+static int stm32_capi_uart_get_rx_fifo_count(struct capi_uart_handle *handle,
+		uint16_t *count)
+{
+	struct stm32_uart_priv_handle *priv;
+	bool ready;
+	int ret;
+
+	if (!handle || !handle->priv || !count)
+		return -EINVAL;
+
+	priv = handle->priv;
+
+	ret = stm32_hal_uart_rx_ready(priv->huart, &ready);
+	if (ret)
+		return ret;
+
+	*count = ready ? 1 : 0;
+
+	return 0;
+}
+
+/**
+ * @brief Drop the received bytes that wait.
+ * @param handle - Pointer to the UART handle.
+ * @return 0 in case of success, negative error code otherwise.
+ */
+static int stm32_capi_uart_flush_rx_fifo(struct capi_uart_handle *handle)
+{
+	struct stm32_uart_priv_handle *priv;
+
+	if (!handle || !handle->priv)
+		return -EINVAL;
+
+	priv = handle->priv;
+
+	return stm32_hal_uart_rx_flush(priv->huart);
+}
+
 const struct capi_uart_ops stm32_capi_uart_ops = {
 	.init = stm32_capi_uart_init,
 	.deinit = stm32_capi_uart_deinit,
@@ -427,6 +513,10 @@ const struct capi_uart_ops stm32_capi_uart_ops = {
 	.get_interrupt_reason = stm32_capi_uart_get_interrupt_reason,
 	.get_line_status = stm32_capi_uart_get_line_status,
 	.isr = stm32_capi_uart_isr,
+	.read_byte = stm32_capi_uart_read_byte,
+	.set_irq_rx = stm32_capi_uart_set_irq_rx,
+	.get_rx_fifo_count = stm32_capi_uart_get_rx_fifo_count,
+	.flush_rx_fifo = stm32_capi_uart_flush_rx_fifo,
 };
 
 static struct capi_uart_handle *uart_stdio_handle = NULL;
