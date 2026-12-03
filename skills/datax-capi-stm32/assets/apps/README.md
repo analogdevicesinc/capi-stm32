@@ -7,7 +7,7 @@ plus two READMEs in the workspace:
   port, pins, known failures);
 - the part's: for the CN0414 (AD4111), `$CAPI_WORKSPACE/no-OS-click/drivers/adc/ad717x/README.md`,
   section "AD4111 on the EVAL-CN0414-ARDZ" (driver build lines, `project.conf`, includes, the
-  critical code, expected readings, streaming).
+  critical code, expected readings).
 
 The folder goes in `$CAPI_WORKSPACE/no-OS-click/examples/<app>/` (the CMake uses `../../drivers`
 and `../../util`) and holds `CMakeLists.txt  CMakePresets.json  module.yml  project.conf
