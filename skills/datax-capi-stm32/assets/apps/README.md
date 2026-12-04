@@ -4,10 +4,10 @@ The apps are not shipped as code. Write the files from this page (the layout, co
 plus two READMEs in the workspace:
 
 - the board's: `$CAPI_WORKSPACE/capi-stm32/boards/<board>/README.md` (preset, `TARGET`, OpenOCD,
-  port, pins, known failures);
-- the part's: for the CN0414 (AD4111), `$CAPI_WORKSPACE/no-OS-click/drivers/adc/ad717x/README.md`,
-  section "AD4111 on the EVAL-CN0414-ARDZ" (driver build lines, `project.conf`, includes, the
-  critical code, expected readings).
+  port, pins, what works);
+- the part's: for the CN0414 (AD4111), `cn0414/README.md` in the folder next to this page (driver
+  build lines, `project.conf`, includes, the critical code, expected readings; `cn0414/streaming.md`
+  for a streaming app).
 
 The folder goes in `$CAPI_WORKSPACE/no-OS-click/examples/<app>/` (the CMake uses `../../drivers`
 and `../../util`) and holds `CMakeLists.txt  CMakePresets.json  module.yml  project.conf
